@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="SaafHawa — Calm, practical daily air-quality guidance for Indian communities dealing with winter smog.">
+  <title>SaafHawa — Urban Air Quality Assistant</title>
+  <link rel="stylesheet" href="src/styles/main.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <svg class="brand-icon" width="28" height="28" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <circle cx="12" cy="12" r="9.5" stroke="currentColor" stroke-width="1.8"/>
+          <path d="M7 13.5c1.5-1.5 3.5-1.5 5 0s3.5 1.5 5 0" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          <path d="M8.5 9.5c1-1 2.5-1 3.5 0s2.5 1 3.5 0" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+        <div>
+          <h1 class="brand-title">SaafHawa</h1>
+          <p class="brand-subtitle">Urban Air Quality Assistant · Winter Smog Guide</p>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <label class="sr-only" for="profile-select">Household profile</label>
+        <select id="profile-select" class="select-control" aria-label="Household profile">
+          <option value="general">Profile: General household</option>
+          <option value="commute">Profile: Daily commuter</option>
+          <option value="exercise">Profile: Outdoor exercise</option>
+          <option value="sensitive">Profile: Child / older adult</option>
+        </select>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="container main-layout" tabindex="-1">
+    <!-- Location Bar -->
+    <section class="card location-card" aria-labelledby="location-heading">
+      <div class="location-top">
+        <div>
+          <h2 id="location-heading" class="section-eyebrow">Selected location</h2>
+          <p id="active-location-label" class="active-location">New Delhi, Delhi NCR</p>
+        </div>
+        <div class="location-actions-inline">
+          <button type="button" id="use-location-btn" class="btn btn-secondary btn-sm">
+            Use my location
+          </button>
+          <button type="button" id="refresh-btn" class="btn btn-primary btn-sm">
+            Refresh
+          </button>
+        </div>
+      </div>
+
+      <form id="location-search-form" class="search-row" role="search" aria-label="Search Indian city or PIN code">
+        <label for="location-input" class="sr-only">Search Indian city or PIN code</label>
+        <input
+          id="location-input"
+          type="search"
+          class="input-control"
+          placeholder="Search city or PIN (e.g. Lucknow, Jaipur, 110001)"
+          autocomplete="off"
+        >
+        <button type="submit" id="search-btn" class="btn btn-primary">Search</button>
+      </form>
+
+      <p class="helper-text">
+        One-time device location is optional and stays in your browser. Location search is powered by
+        <a href="https://www.geonames.org/" target="_blank" rel="noopener noreferrer">GeoNames</a> via Open-Meteo.
+      </p>
+
+      <div id="search-feedback" class="feedback-region" role="status" aria-live="polite"></div>
+      <ul id="search-results" class="search-results" aria-label="Location search results" hidden></ul>
+
+      <div class="presets-row" aria-label="Quick Indian city presets">
+        <span class="presets-label">Quick cities:</span>
+        <div id="preset-buttons" class="preset-chips"></div>
+      </div>
+    </section>
+
+    <!-- Primary Navigation Tabs -->
+    <nav class="tab-nav" aria-label="Assistant sections">
+      <button type="button" class="tab-btn is-active" data-tab="today" aria-selected="true">Today</button>
+      <button type="button" class="tab-btn" data-tab="indoor" aria-selected="false">Indoor air</button>
+      <button type="button" class="tab-btn" data-tab="travel" aria-selected="false">Travel</button>
+      <button type="button" class="tab-btn" data-tab="about" aria-selected="false">About data</button>
+    </nav>
+
+    <!-- Status / Error / Stale Banner -->
+    <div id="status-banner" class="status-banner" role="status" aria-live="polite" hidden></div>
+
+    <!-- Air Dashboard Summary Card (visible across Today / Indoor / Travel or primary on Today) -->
+    <section id="air-summary-section" class="card air-summary-card" aria-labelledby="air-status-heading">
+      <div id="air-summary-content">
+        <!-- Populated dynamically with skeleton or normalized air quality data -->
+      </div>
+    </section>
+
+    <!-- Tab Panels -->
+    <section id="panel-today" class="tab-panel" aria-labelledby="today-heading">
+      <div class="panel-header">
+        <h2 id="today-heading" class="panel-title">Your today plan</h2>
+        <p id="profile-summary-note" class="panel-subtitle"></p>
+      </div>
+      <div id="daily-plan-grid" class="plan-grid"></div>
+
+      <!-- Optional Hourly Trend -->
+      <section class="card trend-card" aria-labelledby="trend-heading">
+        <div class="trend-header">
+          <h3 id="trend-heading" class="card-title">Recent &amp; next 24h PM2.5 trend</h3>
+          <span id="trend-source-note" class="badge badge-neutral"></span>
+        </div>
+        <div id="hourly-trend-container"></div>
+      </section>
+
+      <!-- Optional Ask the Assistant -->
+      <section class="card assistant-card" aria-labelledby="assistant-heading">
+        <div class="assistant-header">
+          <h3 id="assistant-heading" class="card-title">Ask the assistant</h3>
+          <span class="badge badge-neutral" id="assistant-mode-badge">Reviewed guidance</span>
+        </div>
+        <p class="helper-text">
+          Ask a plain-language question about today's air, timing, indoor steps, or travel. Answers use only the loaded data and reviewed guidance.
+        </p>
+        <form id="assistant-form" class="search-row">
+          <label for="assistant-input" class="sr-only">Ask a question about local air quality</label>
+          <input
+            id="assistant-input"
+            type="text"
+            class="input-control"
+            placeholder="e.g. When is outdoor air clearest today? Should I open windows?"
+          >
+          <button type="submit" class="btn btn-primary">Ask</button>
+        </form>
+        <div class="preset-chips assistant-prompts" aria-label="Example questions">
+          <button type="button" class="chip-btn" data-question="Can I go for a walk today?">Can I go for a walk?</button>
+          <button type="button" class="chip-btn" data-question="Should I open windows today?">Should I open windows?</button>
+          <button type="button" class="chip-btn" data-question="Is this a CPCB station reading?">Is this a CPCB reading?</button>
+        </div>
+        <div id="assistant-response" class="assistant-response" aria-live="polite" hidden></div>
+      </section>
+    </section>
+
+    <section id="panel-indoor" class="tab-panel" aria-labelledby="indoor-heading" hidden>
+      <div class="panel-header">
+        <h2 id="indoor-heading" class="panel-title">Indoor air steps</h2>
+        <p class="panel-subtitle">Low-cost, evidence-aware ways to keep indoor air cleaner during winter smog.</p>
+      </div>
+      <div id="indoor-content"></div>
+    </section>
+
+    <section id="panel-travel" class="tab-panel" aria-labelledby="travel-heading" hidden>
+      <div class="panel-header">
+        <h2 id="travel-heading" class="panel-title">Getting around with lower emissions</h2>
+        <p class="panel-subtitle">Compare everyday travel options with transparent assumptions and smog safety notes.</p>
+      </div>
+      <div class="card travel-controls-card">
+        <div class="travel-controls">
+          <div class="field-group">
+            <label for="travel-baseline" class="field-label">Your usual trip mode</label>
+            <select id="travel-baseline" class="select-control">
+              <option value="car_petrol">Solo petrol car (~170 g CO₂e/km)</option>
+              <option value="two_wheeler">Solo petrol two-wheeler (~55 g CO₂e/km)</option>
+              <option value="auto_cng">Solo CNG auto-rickshaw (~80 g CO₂e/km)</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label for="travel-distance" class="field-label">Round-trip distance (km)</label>
+            <input id="travel-distance" type="number" class="input-control" min="1" max="100" value="8">
+          </div>
+        </div>
+      </div>
+      <div id="travel-content"></div>
+    </section>
+
+    <section id="panel-about" class="tab-panel" aria-labelledby="about-heading" hidden>
+      <div class="panel-header">
+        <h2 id="about-heading" class="panel-title">About data, sources &amp; uncertainty</h2>
+        <p class="panel-subtitle">How this assistant works, what each label means, and where readings come from.</p>
+      </div>
+      <div id="about-content" class="about-grid">
+        <article class="card">
+          <h3 class="card-title">Modeled estimates vs. station measurements</h3>
+          <p>
+            By default, this app uses the keyless <strong>Open-Meteo Air Quality API</strong> powered by the
+            <strong>Copernicus Atmosphere Monitoring Service (CAMS)</strong>. It provides a regional atmospheric model
+            estimate (~40 km grid) and short-term hourly forecast.
+          </p>
+          <p>
+            <strong>We never label Open-Meteo data as a CPCB station measurement.</strong> Local street-level pollution
+            near busy roads, construction, or waste burning can be higher than a regional grid estimate.
+          </p>
+        </article>
+        <article class="card">
+          <h3 class="card-title">Optional local station providers</h3>
+          <p>
+            Developers or community volunteers can optionally enable a server-side proxy for:
+          </p>
+          <ul class="plain-list">
+            <li><strong>CPCB Real-Time AQI</strong> via India's <code>data.gov.in</code> catalog (requires a free API key).</li>
+            <li><strong>OpenAQ v3</strong> community and government monitor network (requires a free API key).</li>
+            <li><strong>Google Gemini API</strong> for rephrasing answers (optional; falls back to reviewed templates).</li>
+          </ul>
+        </article>
+        <article class="card">
+          <h3 class="card-title">Health &amp; medical disclaimer</h3>
+          <p>
+            SaafHawa provides general informational guidance only. It does not diagnose medical conditions or replace
+            advice from a qualified healthcare professional. If you or someone at home has asthma, heart disease,
+            or acute breathing symptoms, follow your doctor's action plan.
+          </p>
+        </article>
+        <article class="card">
+          <h3 class="card-title">Attributions &amp; links</h3>
+          <ul class="plain-list">
+            <li>Air quality model: <a href="https://open-meteo.com/en/docs/air-quality-api" target="_blank" rel="noopener noreferrer">Open-Meteo Air Quality API</a> &amp; <a href="https://atmosphere.copernicus.eu/" target="_blank" rel="noopener noreferrer">CAMS</a> (non-commercial free tier).</li>
+            <li>City &amp; place search: <a href="https://open-meteo.com/en/docs/geocoding-api" target="_blank" rel="noopener noreferrer">Open-Meteo Geocoding</a> using <a href="https://www.geonames.org/" target="_blank" rel="noopener noreferrer">GeoNames</a>.</li>
+            <li>Optional station catalog: <a href="https://data.gov.in/catalog/real-time-air-quality-index" target="_blank" rel="noopener noreferrer">data.gov.in CPCB AQI</a> and <a href="https://docs.openaq.org/using-the-api/quick-start" target="_blank" rel="noopener noreferrer">OpenAQ v3</a>.</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p class="disclaimer-text">
+        <strong>Informational only — not medical advice.</strong> Modeled air quality from
+        <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a> &amp; CAMS;
+        location data by <a href="https://www.geonames.org/" target="_blank" rel="noopener noreferrer">GeoNames</a>.
+      </p>
+      <p class="footer-meta">Preferences and recent readings are saved locally in your browser.</p>
+    </div>
+  </footer>
+
+  <script type="module" src="src/app.js"></script>
+</body>
+</html>

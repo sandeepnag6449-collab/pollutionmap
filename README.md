@@ -1,82 +1,53 @@
-<div align="center">
+# SaafHawa — GenAI Urban Air Quality Assistant
 
-# 🌍 PollutionMap
+A mobile-first, zero-dependency web portal helping Indian residents, commuters, and families make calm, practical daily decisions during winter smog.
 
-**Interactive Environmental & Air Quality Mapping Platform**
+## Features
 
-[![Status](https://img.shields.io/badge/status-active%20development-brightgreen?style=for-the-badge)](#)
-[![License](https://img.shields.io/badge/license-MIT-blue?style=for-the-badge)](#)
-[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-blueviolet?style=for-the-badge)](#)
+- **Location selection:** Indian city/PIN search (Open-Meteo Geocoding / GeoNames), quick Indian city presets, optional one-time device location, and local preference saving.
+- **Source-aware dashboard:** Clearly distinguishes **model-based estimates** (Open-Meteo + CAMS) from **measured station readings** (optional CPCB / OpenAQ v3) and **sample demo data**.
+- **Today plan:** Actionable morning, commute, outdoor activity, and evening guidance tailored to household profile (`general`, `commute`, `exercise`, `sensitive`), with explicit reasoning tied to the returned data.
+- **Ask the assistant:** Optional plain-language Q&A backed by a server-side Gemini proxy when configured, or reviewed deterministic guidance offline / without a key.
+- **Indoor air & Travel:** Evidence-aware, low-cost indoor steps and lower-emission travel options with transparent per-trip CO₂e assumptions.
+- **Resilient & accessible:** Local caching with stale indicators, loading skeletons, retry & sample fallbacks, semantic HTML, keyboard navigation, and reduced-motion support.
 
-*Visualize air quality indices, track pollution hotspots, and explore environmental trends in real time.*
+## Quick Start (Static / Keyless Default)
 
----
+No build step or `npm install` is required. Serve the repository root with any static HTTP server:
 
-[Features](#-features) • [AQI Scale](#-aqi-reference-scale) • [Architecture](#-architecture) • [Getting Started](#-getting-started) • [Roadmap](#-roadmap)
+```bash
+# Using Python 3
+python -m http.server 8080
 
-</div>
-
-## ✨ Features
-
-| Capability | Description |
-| :--- | :--- |
-| 🗺️ **Interactive Heatmap** | Color-coded geospatial visualization of AQI, PM2.5, PM10, NO₂, and O₃ levels. |
-| 📍 **Station & Sensor Markers** | Clickable monitoring stations with live readings and local status indicators. |
-| 📈 **Historical Trends** | Compare pollution levels across hours, days, and seasons. |
-| 🔔 **Threshold Alerts** | Highlight regions exceeding safe air quality thresholds. |
-| 🔍 **Location Search** | Jump directly to cities, neighborhoods, or coordinates. |
-
----
-
-## 🎨 AQI Reference Scale
-
-| AQI Range | Category | Color | Health Impact |
-| :---: | :--- | :---: | :--- |
-| **0 – 50** | Good | 🟢 | Air quality is satisfactory; little or no risk. |
-| **51 – 100** | Moderate | 🟡 | Acceptable; minor concern for unusually sensitive individuals. |
-| **101 – 150** | Unhealthy for Sensitive Groups | 🟠 | Sensitive groups may experience health effects. |
-| **151 – 200** | Unhealthy | 🔴 | Everyone may begin to experience health effects. |
-| **201 – 300** | Very Unhealthy | 🟣 | Health alert: increased risk for everyone. |
-| **301+** | Hazardous | 🟤 | Health warning of emergency conditions. |
-
----
-
-## 🏗️ Architecture
-
-```mermaid
-flowchart LR
-    A["Sensors & Open Data APIs"] --> B["Data Ingestion & Normalization"]
-    B --> C["Geospatial Tile & AQI Engine"]
-    C --> D["Interactive Map UI"]
-    D --> E["Filters, Heatmaps & Alerts"]
+# Or using Node.js (also supports optional /api/* proxy routes)
+node server.js
 ```
 
----
+Then open `http://localhost:8080` (or `http://localhost:3000` for `node server.js`).
 
-## 🚀 Getting Started
+## Optional Server-Side Providers (CPCB, OpenAQ v3, Gemini)
 
-1. **Clone the repository**
-   ```bash
-   git clone https://github.com/sandeepnag6449-collab/pollutionmap.git
-   cd pollutionmap
-   ```
+1. Copy `.env.example` to `.env` and set any optional keys (`DATA_GOV_IN_API_KEY`, `OPENAQ_API_KEY`, `GEMINI_API_KEY`).
+2. Set `proxyEnabled: true` in `src/config.js`.
+3. Run `node server.js` (Node 18+ required for built-in `fetch`).
 
-2. **Add your application code** and install dependencies as the project grows.
+Never place API keys in `src/` or commit `.env`.
 
-3. **Run locally** and open the app in your browser.
+## Deployment
 
----
+- **Keyless default:** Deploy the repository as a static site on GitHub Pages, Cloudflare Pages, Netlify, or Vercel.
+- **With optional keys:** Deploy `server.js` (or adapt `handleCpcbProxy`, `handleOpenAqProxy`, and `handleAssistantProxy` to serverless functions) with environment variables configured in your host.
 
-## 🗺️ Roadmap
+## Repository Size Check
 
-- [x] Repository & project initialization
-- [ ] Base map & geospatial layer integration
-- [ ] Live AQI data source connection
-- [ ] Heatmap & station marker overlays
-- [ ] Historical trend charts & location search
+To verify the tracked source stays well under the 1 MiB (1,048,576 bytes) budget:
 
----
+```powershell
+# PowerShell (Windows)
+(Get-ChildItem -Recurse -File | Where-Object { $_.FullName -notmatch '\\\.git\\' } | Measure-Object -Property Length -Sum).Sum
+```
 
-<div align="center">
-  <sub>Built with ❤️ for cleaner, more transparent environmental data.</sub>
-</div>
+```bash
+# POSIX / Git Bash
+git ls-files -z | xargs -0 wc -c | tail -n 1
+```
