@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NagarSetu AI — Multilingual Citizen Grievance Platform</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Navigation -->
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 21h18" />
+              <path d="M5 21V7l7-4 7 4v14" />
+              <path d="M9 21v-6h6v6" />
+              <path d="M9 9h.01" />
+              <path d="M15 9h.01" />
+            </svg>
+          </div>
+          <div class="brand-text">
+            <span class="brand-title">NagarSetu AI</span>
+            <span class="brand-subtitle" data-i18n="brandSubtitle">Multilingual Civic Grievance &amp; ICCC Platform</span>
+          </div>
+        </div>
+
+        <nav class="nav-tabs" role="tablist" aria-label="Primary Views">
+          <button type="button" class="nav-tab is-active" data-view="report" role="tab" aria-selected="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M12 20h9" />
+              <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" />
+            </svg>
+            <span data-i18n="navReport">Report Issue</span>
+          </button>
+          <button type="button" class="nav-tab" data-view="track" role="tab" aria-selected="false">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="11" cy="11" r="8" />
+              <path d="m21 21-4.3-4.3" />
+            </svg>
+            <span data-i18n="navTrack">Track Complaint</span>
+          </button>
+          <button type="button" class="nav-tab" data-view="dashboard" role="tab" aria-selected="false">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <rect width="7" height="9" x="3" y="3" rx="1" />
+              <rect width="7" height="5" x="14" y="3" rx="1" />
+              <rect width="7" height="9" x="14" y="12" rx="1" />
+              <rect width="7" height="5" x="3" y="16" rx="1" />
+            </svg>
+            <span data-i18n="navDashboard">Authority Dashboard</span>
+          </button>
+        </nav>
+
+        <div class="topbar-actions">
+          <button type="button" id="aiSettingsBtn" class="pill-btn" title="Configure AI Mode">
+            <span class="status-dot" id="aiModeDot"></span>
+            <span id="aiModeLabel">Demo AI</span>
+          </button>
+
+          <div class="lang-switch" role="group" aria-label="Language Selector">
+            <button type="button" class="lang-btn is-active" data-lang="en">EN</button>
+            <button type="button" class="lang-btn" data-lang="hi">हिन्दी</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Honest Demo Banner -->
+    <div class="demo-banner" id="demoBanner">
+      <div class="demo-banner-inner">
+        <div class="demo-banner-text">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="12" cy="12" r="10" />
+            <path d="M12 16v-4" />
+            <path d="M12 8h.01" />
+          </svg>
+          <span id="demoBannerText" data-i18n="demoBanner">
+            Demo Mode: Preloaded with sample municipal data. AI triage uses a local bilingual NLP fallback unless a Gemini API key is configured.
+          </span>
+        </div>
+        <button type="button" id="resetDemoBtn" class="text-btn" data-i18n="resetDemo">Reset Demo Data</button>
+      </div>
+    </div>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <!-- VIEW 1: CITIZEN REPORT -->
+      <section id="view-report" class="view-section is-active" aria-labelledby="report-heading">
+        <div class="page-hero">
+          <div class="page-hero-text">
+            <h1 id="report-heading" data-i18n="reportTitle">Report a Civic Issue</h1>
+            <p class="page-lead" data-i18n="reportLead">
+              Describe the problem in English or Hindi using text, voice, or a photo. AI will classify, prioritize, and route it to the right municipal department.
+            </p>
+          </div>
+          <div class="page-hero-art">
+            <img src="assets/report-3d.jpg" alt="3D illustration of citizen reporting a civic issue" />
+          </div>
+        </div>
+
+        <div class="two-col-grid">
+          <!-- Left: Complaint Form -->
+          <div class="card">
+            <div class="card-header">
+              <h2 data-i18n="formHeading">Citizen Complaint Form</h2>
+              <span class="badge badge-neutral" data-i18n="bilingualBadge">English / हिन्दी</span>
+            </div>
+
+            <!-- Quick Demo Samples -->
+            <div class="samples-bar">
+              <span class="samples-label" data-i18n="quickSamples">Try a sample:</span>
+              <div class="sample-chips">
+                <button type="button" class="chip-btn" data-sample="hi-drainage">हिन्दी: जलभराव (Drainage)</button>
+                <button type="button" class="chip-btn" data-sample="en-pothole">EN: Pothole Hazard</button>
+                <button type="button" class="chip-btn" data-sample="hi-garbage">हिन्दी: कचरा (Garbage)</button>
+                <button type="button" class="chip-btn" data-sample="en-water">EN: No Water Supply</button>
+                <button type="button" class="chip-btn" data-sample="hi-toilet">हिन्दी: शौचालय (Public Toilet)</button>
+              </div>
+            </div>
+
+            <form id="complaintForm" novalidate>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="citizenName" data-i18n="labelName">Your Name (Optional)</label>
+                  <input type="text" id="citizenName" placeholder="e.g., Aarav Sharma / आरव शर्मा" />
+                </div>
+                <div class="form-group">
+                  <label for="citizenPhone" data-i18n="labelPhone">Mobile / Contact (Optional)</label>
+                  <input type="tel" id="citizenPhone" placeholder="e.g., 9876543210" />
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="complaintLocation" data-i18n="labelLocation">Location / Ward / Landmark</label>
+                <input type="text" id="complaintLocation" placeholder="e.g., Ward 14, Near City Hospital, MG Road" />
+              </div>
+
+              <div class="form-group">
+                <div class="label-row">
+                  <label for="complaintText">
+                    <span data-i18n="labelDescription">Describe the Problem</span>
+                    <span class="required-star" aria-hidden="true">*</span>
+                  </label>
+                  <button type="button" id="voiceBtn" class="voice-btn">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                      <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
+                      <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+                      <line x1="12" x2="12" y1="19" y2="22" />
+                    </svg>
+                    <span id="voiceBtnLabel" data-i18n="voiceStart">Speak (EN / HI)</span>
+                  </button>
+                </div>
+                <textarea
+                  id="complaintText"
+                  rows="4"
+                  required
+                  placeholder="Write in English or Hindi, e.g., 'हमारे मोहल्ले में पिछले 4 दिनों से कचरा नहीं उठा है...' or 'Deep pothole near Sector 9 bus stop causing accidents.'"
+                ></textarea>
+                <div class="field-hint" id="voiceStatus" aria-live="polite"></div>
+              </div>
+
+              <div class="form-group">
+                <label for="photoInput" data-i18n="labelPhoto">Attach Photo Evidence (Optional)</label>
+                <div class="upload-box" id="uploadBox">
+                  <input type="file" id="photoInput" accept="image/*" hidden />
+                  <div class="upload-prompt" id="uploadPrompt">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                      <rect width="18" height="18" x="3" y="3" rx="2" ry="2" />
+                      <circle cx="9" cy="9" r="2" />
+                      <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" />
+                    </svg>
+                    <div>
+                      <button type="button" id="browsePhotoBtn" class="link-btn" data-i18n="uploadBtn">Choose an image</button>
+                      <span data-i18n="uploadHint">or drag and drop (JPG, PNG, max 5MB)</span>
+                    </div>
+                  </div>
+                  <div class="upload-preview is-hidden" id="uploadPreview">
+                    <img id="previewImg" alt="Uploaded civic issue preview" />
+                    <div class="upload-meta">
+                      <span id="previewName"></span>
+                      <button type="button" id="removePhotoBtn" class="text-btn danger-text" data-i18n="removePhoto">Remove</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="form-error is-hidden" id="formError" role="alert"></div>
+
+              <div class="form-actions">
+                <button type="button" id="analyzePreviewBtn" class="btn btn-secondary" data-i18n="previewAiBtn">
+                  Preview AI Analysis
+                </button>
+                <button type="submit" id="submitComplaintBtn" class="btn btn-primary">
+                  <span data-i18n="submitBtn">Analyze &amp; Submit Complaint</span>
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Right: AI Analysis & Routing Result -->
+          <div class="stack-col">
+            <div class="card" id="aiResultCard">
+              <div class="card-header">
+                <h2 data-i18n="aiAnalysisHeading">AI Triage &amp; Routing</h2>
+                <span class="badge badge-teal" id="aiSourceBadge">Local NLP Fallback</span>
+              </div>
+
+              <!-- Empty State -->
+              <div class="empty-state" id="aiEmptyState">
+                <img class="empty-3d-img" src="assets/report-3d.jpg" alt="3D AI triage illustration" />
+                <p data-i18n="aiEmptyText">
+                  Enter a complaint in Hindi or English and click <strong>Preview AI Analysis</strong> or <strong>Submit</strong> to see automatic category, department, location, and urgency detection.
+                </p>
+              </div>
+
+              <!-- Loading State -->
+              <div class="loading-state is-hidden" id="aiLoadingState" aria-live="polite">
+                <div class="spinner" aria-hidden="true"></div>
+                <p data-i18n="aiLoadingText">Analyzing complaint language, extracting location, and routing to municipal department...</p>
+              </div>
+
+              <!-- Result State -->
+              <div class="is-hidden" id="aiPopulatedState">
+                <div class="success-banner is-hidden" id="submissionSuccessBanner">
+                  <div>
+                    <div class="success-title" data-i18n="submittedTitle">Complaint Registered &amp; Routed</div>
+                    <div class="success-id">
+                      <span data-i18n="complaintIdLabel">Complaint ID:</span>
+                      <strong id="generatedIdDisplay">NGR-2026-0000</strong>
+                    </div>
+                  </div>
+                  <button type="button" id="trackThisBtn" class="btn btn-sm btn-secondary" data-i18n="trackNowBtn">
+                    Track Status
+                  </button>
+                </div>
+
+                <div class="triage-grid">
+                  <div class="triage-item">
+                    <span class="triage-label" data-i18n="triageCategory">Category</span>
+                    <strong class="triage-value" id="resCategory">—</strong>
+                  </div>
+                  <div class="triage-item">
+                    <span class="triage-label" data-i18n="triageDepartment">Assigned Department</span>
+                    <strong class="triage-value" id="resDepartment">—</strong>
+                  </div>
+                  <div class="triage-item">
+                    <span class="triage-label" data-i18n="triageUrgency">Urgency</span>
+                    <div id="resUrgencyBadge"></div>
+                  </div>
+                  <div class="triage-item">
+                    <span class="triage-label" data-i18n="triageLocation">Detected Location</span>
+                    <strong class="triage-value" id="resLocation">—</strong>
+                  </div>
+                </div>
+
+                <div class="triage-explain">
+                  <div class="triage-explain-title" data-i18n="aiReasoningLabel">AI Reasoning &amp; Signals</div>
+                  <p id="resReasoning">—</p>
+                  <div class="signal-tags" id="resSignals"></div>
+                </div>
+
+                <div class="triage-sla">
+                  <span data-i18n="estimatedSla">Estimated First Response SLA:</span>
+                  <strong id="resSla">—</strong>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: COMPLAINT TRACKING -->
+      <section id="view-track" class="view-section" aria-labelledby="track-heading">
+        <div class="page-hero">
+          <div class="page-hero-text">
+            <h1 id="track-heading" data-i18n="trackTitle">Track Your Complaint</h1>
+            <p class="page-lead" data-i18n="trackLead">
+              Enter your Complaint ID to view live municipal progress and a plain-language AI status summary in English or Hindi.
+            </p>
+          </div>
+          <div class="page-hero-art">
+            <img src="assets/track-3d.jpg" alt="3D illustration of civic complaint tracking" />
+          </div>
+        </div>
+
+        <div class="card search-card">
+          <form id="trackSearchForm" class="track-search-form">
+            <div class="track-input-wrap">
+              <label for="trackIdInput" class="sr-only">Complaint ID</label>
+              <input type="text" id="trackIdInput" placeholder="Enter Complaint ID (e.g., NGR-2026-1001)" />
+            </div>
+            <button type="submit" class="btn btn-primary" data-i18n="trackSearchBtn">Check Status</button>
+          </form>
+
+          <div class="recent-ids-bar">
+            <span class="samples-label" data-i18n="recentIdsLabel">Recent IDs:</span>
+            <div class="sample-chips" id="recentIdChips"></div>
+          </div>
+        </div>
+
+        <div id="trackResultContainer" class="card is-hidden">
+          <div class="track-header">
+            <div>
+              <div class="track-id-row">
+                <h2 id="trackResultId">NGR-2026-1001</h2>
+                <span id="trackStatusBadge"></span>
+                <span id="trackUrgencyBadge"></span>
+              </div>
+              <p class="track-meta" id="trackMetaLine"></p>
+            </div>
+            <div class="track-dept-box">
+              <span class="triage-label" data-i18n="triageDepartment">Assigned Department</span>
+              <strong id="trackDepartment">—</strong>
+            </div>
+          </div>
+
+          <!-- Progress Timeline -->
+          <div class="timeline" id="trackTimeline" aria-label="Complaint Progress"></div>
+
+          <!-- AI Plain-Language Update -->
+          <div class="ai-update-box">
+            <div class="ai-update-header">
+              <div class="ai-update-title">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                </svg>
+                <span data-i18n="aiUpdateTitle">AI Citizen Update</span>
+              </div>
+              <span class="badge badge-neutral" id="trackUpdateLangBadge">English</span>
+            </div>
+            <p id="trackAiSummary" class="ai-update-text"></p>
+          </div>
+
+          <div class="track-original">
+            <div class="triage-explain-title" data-i18n="originalComplaintLabel">Original Complaint &amp; Authority Notes</div>
+            <p id="trackOriginalText"></p>
+            <p id="trackAuthorityNote" class="authority-note"></p>
+          </div>
+        </div>
+
+        <div id="trackNotFound" class="card empty-state is-hidden">
+          <p data-i18n="trackNotFound">No complaint found with that ID. Please check the ID or select one of the recent IDs above.</p>
+        </div>
+      </section>
+
+      <!-- VIEW 3: AUTHORITY DASHBOARD -->
+      <section id="view-dashboard" class="view-section" aria-labelledby="dashboard-heading">
+        <div class="page-hero page-hero-solid">
+          <div class="page-hero-text">
+            <h1 id="dashboard-heading" data-i18n="dashTitle">Municipal Authority Dashboard (ICCC)</h1>
+            <p class="page-lead" data-i18n="dashLead">
+              Real-time overview of citizen grievances, AI-prioritized escalations, category distribution, and department resolution workflow.
+            </p>
+          </div>
+          <div class="page-hero-art">
+            <img src="assets/dashboard-3d.jpg" alt="3D illustration of Municipal ICCC Command Dashboard" />
+          </div>
+        </div>
+
+        <!-- Solid-Color KPI Strip -->
+        <div class="kpi-grid">
+          <div class="kpi-card kpi-solid-primary">
+            <span class="kpi-label" data-i18n="kpiTotal">Total Complaints</span>
+            <strong class="kpi-value" id="kpiTotal">0</strong>
+          </div>
+          <div class="kpi-card kpi-solid-warning">
+            <span class="kpi-label" data-i18n="kpiPending">Pending / In Progress</span>
+            <strong class="kpi-value" id="kpiPending">0</strong>
+          </div>
+          <div class="kpi-card kpi-solid-success">
+            <span class="kpi-label" data-i18n="kpiResolved">Resolved</span>
+            <strong class="kpi-value" id="kpiResolved">0</strong>
+          </div>
+          <div class="kpi-card kpi-solid-danger">
+            <span class="kpi-label" data-i18n="kpiPriority">Critical / High Priority</span>
+            <strong class="kpi-value" id="kpiPriority">0</strong>
+          </div>
+        </div>
+
+        <div class="dash-analytics-grid">
+          <!-- Category Distribution -->
+          <div class="card">
+            <div class="card-header">
+              <h2 data-i18n="catDistTitle">Category-Wise Distribution</h2>
+            </div>
+            <div id="categoryChart" class="bar-chart"></div>
+          </div>
+
+          <!-- Priority Cases Spotlight -->
+          <div class="card">
+            <div class="card-header">
+              <h2 data-i18n="priorityCasesTitle">Priority Cases Requiring Attention</h2>
+              <span class="badge badge-danger" id="priorityCountBadge">0</span>
+            </div>
+            <div id="priorityCasesList" class="priority-list"></div>
+          </div>
+        </div>
+
+        <!-- Full Complaint Queue -->
+        <div class="card">
+          <div class="card-header queue-header">
+            <h2 data-i18n="queueTitle">Department Complaint Queue</h2>
+            <div class="queue-filters">
+              <select id="filterDept" aria-label="Filter by Department">
+                <option value="all">All Departments</option>
+              </select>
+              <select id="filterStatus" aria-label="Filter by Status">
+                <option value="all">All Statuses</option>
+                <option value="Registered">Registered</option>
+                <option value="Assigned">Assigned</option>
+                <option value="In Progress">In Progress</option>
+                <option value="Resolved">Resolved</option>
+              </select>
+              <select id="filterUrgency" aria-label="Filter by Urgency">
+                <option value="all">All Urgencies</option>
+                <option value="Critical">Critical</option>
+                <option value="High">High</option>
+                <option value="Medium">Medium</option>
+                <option value="Low">Low</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th data-i18n="colId">ID</th>
+                  <th data-i18n="colIssue">Issue &amp; Location</th>
+                  <th data-i18n="colCategory">Category / Dept</th>
+                  <th data-i18n="colUrgency">Urgency</th>
+                  <th data-i18n="colStatus">Status</th>
+                  <th data-i18n="colAction">Update Action</th>
+                </tr>
+              </thead>
+              <tbody id="complaintTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- AI Settings Modal -->
+  <div class="modal-backdrop is-hidden" id="aiModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="aiModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="aiModalTitle" data-i18n="aiModalTitle">AI Engine Configuration</h2>
+        <button type="button" id="closeAiModalBtn" class="icon-btn" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-desc" data-i18n="aiModalDesc">
+          By default, NagarSetu AI runs a local bilingual (Hindi + English) NLP triage engine offline with zero credentials required. Optionally provide a Gemini API key (stored only in this browser session) for live LLM analysis.
+        </p>
+        <div class="form-group">
+          <label for="geminiKeyInput" data-i18n="geminiKeyLabel">Gemini API Key (Optional)</label>
+          <input type="password" id="geminiKeyInput" placeholder="AIza..." autocomplete="off" />
+        </div>
+        <div class="modal-status" id="aiModalStatus"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="clearAiKeyBtn" class="btn btn-secondary" data-i18n="useDemoAiBtn">Use Local Demo AI</button>
+        <button type="button" id="saveAiKeyBtn" class="btn btn-primary" data-i18n="saveKeyBtn">Save Key for Session</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="i18n.js"></script>
+  <script src="data.js"></script>
+  <script src="ai-engine.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
